@@ -3,17 +3,17 @@ import time as t
 import queue
 
 maze=[
-    ["#","#","O","#","#","#","#","#","#","#","#","#"],
-    ["#","#"," ","#","#","#","#","#"," "," "," ","#"],
-    ["#","#"," "," "," "," "," ","#"," ","#"," ","#"],
-    ["#","#"," ","#","#","#"," "," "," ","#"," ","#"],
-    ["#","#"," "," ","#","#","#","#","#"," "," ","#"],
-    ["#"," "," "," "," "," "," "," ","#"," ","#","#"],
-    ["#"," ","#","#","#","#","#"," ","#"," ","#","#"],
-    ["#"," "," ","#"," "," "," "," ","#","#","#","#"],
-    ["#","#"," ","#"," "," ","#"," "," "," ","#","#"],
-    ["#","#"," "," "," "," "," "," ","#"," "," ","#"],
-    ["#","#","#","#","#","#","#","#","#","#","X","#"]
+    ["#","#","O","#","#","#","#","#","#","#","#"],
+    ["#","#"," ","#","#","#","#","#"," "," ","#"],
+    ["#","#"," "," "," "," "," ","#"," ","#","#"],
+    ["#","#"," ","#","#","#"," "," "," ","#","#"],
+    ["#","#"," "," ","#","#","#","#","#"," ","#"],
+    ["#"," "," "," "," "," "," "," ","#"," ","#"],
+    ["#"," ","#","#","#","#","#"," ","#"," ","#"],
+    ["#"," "," ","#"," "," "," "," ","#","#","#"],
+    ["#","#"," ","#"," "," ","#"," "," "," ","#"],
+    ["#","#"," "," "," "," "," "," ","#"," ","#"],
+    ["#","#","#","#","#","#","#","#","#","X","#"]
 ]
 
 
@@ -43,44 +43,39 @@ def solver(start,end,stdscr):
     neighbor=queue.Queue()
     for i,row in enumerate(maze):
         for j,column in enumerate(row):
-            if x>0: #left
-                neighbor.put((i,j-1))
-            if x<len(row):  #right
-                neighbor.put((i,j+1))
-            if y>0: #up
-                neighbor.put((i+1,j))
-            if y<len(maze): #down
-                neighbor.put((i-1,j))
+            if j>0: #left
+                neighbor.put((j-1,i))
+            if j<len(row):  #right
+                neighbor.put((j+1,i))
+            if i>0: #up
+                neighbor.put((j,i-1))
+            if i<len(maze): #down
+                neighbor.put((j,i+1))
 
-    visited=set()
-    while neighbor.empty!=True:
+    
+    # visited=[]
+    while neighbor.empty()!=True:
         tup=neighbor.get()
         a,b=tup
+        stdscr.addstr(0,0,str(tup))
         if maze[a][b]=="#":
             continue
         if maze[a][b]=="O":
             continue
-        if maze[a][b] in visited:
-            continue
-        visited.add(maze[a][b])
+        # if maze[a][b] in visited:
+        #     continue
         if maze[a][b]=="X":
+            stdscr.addstr("Y")
             break
-
-        stdscr.addstr(a,b,"X",red)
-
-
-    
-            
+        # visited.add(maze[a][b])
+        print_path(stdscr,a,b,red)
 
 
+def print_path(stdscr,a,b,red):
+    stdscr.addstr(b,a,"0",red)
+    stdscr.refresh()
+    t.sleep(0.8)
 
-        
-
-    
-
-    
-
-    
 
 def screen(stdscr):
     
