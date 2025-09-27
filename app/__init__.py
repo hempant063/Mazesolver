@@ -3,23 +3,6 @@ import curses as c
 import time as t
 import queue
 
-#initializing global variables
-maze=[
-    ["#","#","#","#","#","#","#","#","#","#","#"],
-    ["#","#"," ","#","#","#","#","#"," "," ","#"],
-    ["#","#"," "," "," "," "," ","#"," ","#","#"],
-    ["#","#"," ","#","#","#"," "," "," ","#","#"],
-    ["#","#"," "," ","#","#","#","#","#"," ","#"],
-    ["#"," "," ","O"," "," "," "," ","#"," ","#"],
-    ["#"," ","#","#","#","#","#"," ","#"," ","#"],
-    ["#"," "," ","#"," "," "," "," ","#","#","#"],
-    ["#","#"," ","#"," "," ","#","X"," "," ","#"],
-    ["#","#"," "," "," "," "," "," ","#"," ","#"],
-    ["#","#","#","#","#","#","#","#","#"," ","#"]
-]
-q=queue.Queue()
-visited=set()
-
 #printing the maze/boundries
 def print_maze(stdscr):
     stdscr.clear()
@@ -36,6 +19,13 @@ def start_finder():
     for i,row in enumerate(maze):
         for j,column in enumerate(row):
             if column=="O":
+                return i,j
+
+#madule to find the ending point
+def end_finder():
+    for i,row in enumerate(maze):
+        for j,column in enumerate(row):
+            if column=="X":
                 return i,j
 
 #module to find neighbors of current position
@@ -58,6 +48,7 @@ def find_q(current_pos):
 def solver(start,end,stdscr):
     c.init_pair(1,c.COLOR_GREEN,c.COLOR_BLACK)
     c.init_pair(2,c.COLOR_RED,c.COLOR_BLACK)
+    c.init_pair(3,c.COLOR_BLUE,c.COLOR_BLACK)
     q.put(start_finder())
     current_poss=set()
     temp_poss=[]
@@ -69,12 +60,16 @@ def solver(start,end,stdscr):
         for current_pos in current_poss:
             ret=find_q(current_pos)
             if ret=="X":
+                i,j=current_pos
+                stdscr.addstr(i,j,"X",c.color_pair(3))
                 flag=False
                 x,y=current_pos
                 break
             else:
                 while q.empty()!=True:
                     neighbor=q.get()
+                    if neighbor in st_point:
+                        continue
                     if (neighbor in visited)!=True:
                         print_path(stdscr,neighbor)
                     visited.add(neighbor)
@@ -86,7 +81,7 @@ def print_path(stdscr,path):
     i,j=path
     stdscr.addstr(i,j,"$",c.color_pair(2))
     stdscr.refresh()
-    t.sleep(0.9)
+    t.sleep(0.2)
 
 #showing only the shortest route
 def backtrack():
@@ -101,6 +96,28 @@ def screen(stdscr):
     stdscr.addstr("Found")
     stdscr.getch()
     
+#initializing global variables
+maze=[
+    ["#","#","#","#","#","#","#","#","#","#","#","#","#","#","#","#","#","#"],
+    ["#","#"," ","#","#","#","#","#"," "," "," ","#"," "," ","#"," ","#","#"],
+    ["#","#","O"," "," "," "," ","#"," ","#"," ","#"," "," "," "," "," ","#"],
+    ["#","#"," ","#","#","#"," "," "," ","#"," "," "," "," "," "," "," ","#"],
+    ["#","#"," "," ","#","#","#","#","#"," ","#"," ","#"," "," "," ","#","#"],
+    ["#"," "," "," "," "," "," "," ","#"," ","#","#","#"," ","#"," ","#","#"],
+    ["#"," ","#","#","#","#","#"," ","#"," "," ","#"," "," ","#","#"," ","#"],
+    ["#"," "," ","#"," "," "," "," ","#","#","#"," ","#"," "," "," ","#","#"],
+    ["#","#"," ","#"," "," ","#"," "," "," ","#","#","#"," ","#"," ","#","#"],
+    ["#","#"," "," "," "," "," "," ","#"," "," ","#"," "," ","#"," "," ","#"],
+    ["#","#"," ","#"," ","#"," ","#","#"," ","#"," ","#","#"," "," ","#","#"],
+    ["#","#"," ","#"," "," ","X","#","#","#","#","#","#","#","#"," ","#","#"],
+    ["#","#"," ","#","#","#"," "," "," "," ","#","#","#"," ","#"," ","#","#"],
+    ["#","#","#","#","#","#","#","#","#","#","#","#","#","#","#","#","#","#"]
+]
+q=queue.Queue()
+visited=set()
+st_point=[(start_finder())]
+ed_point=[(end_finder())]
+
 #using dunder method 
 if __name__=="__main__":
     c.wrapper(screen)
